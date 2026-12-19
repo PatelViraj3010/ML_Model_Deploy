@@ -28,33 +28,44 @@
   <button onclick="predict()">Predict Price</button>
 
   <div id="result"></div>
-
   <script>
     async function predict() {
-      // 1. Read the values from the inputs
-      const data = {
-        area: document.getElementById("area").value,
-        bedrooms: document.getElementById("bedrooms").value,
-        bathrooms: document.getElementById("bathrooms").value,
-        age: document.getElementById("age").value
-      };
+        const resultDiv = document.getElementById("result");
+        resultDiv.innerText = "Predicting...";
 
-      // 2. Send them to the Flask API
-      const response = await fetch("/predict", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
-      });
+        const data = {
+            area: document.getElementById("area").value,
+            bedrooms: document.getElementById("bedrooms").value,
+            bathrooms: document.getElementById("bathrooms").value,
+            age: document.getElementById("age").value
+        };
 
-      // 3. Show the answer
-      const result = await response.json();
-      if (result.error) {
-        document.getElementById("result").innerText = result.error;
-      } else {
-        document.getElementById("result").innerText =
-          "Predicted Price: ₹ " + result.predicted_price.toLocaleString("en-IN");
-      }
-    }
+        try {
+            const response = await fetch("predict", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+
+            const text = await response.text();
+
+            if (!response.ok) {
+                resultDiv.innerText = `HTTP ${response.status}: ${text.slice(0, 120)}`;
+                return;
+            }
+
+            const result = JSON.parse(text);
+
+            if (result.error) {
+                resultDiv.innerText = result.error;
+            } else {
+                resultDiv.innerText = "Predicted Price: ₹" + result.predicted_price.toLocaleString("en-IN");
+            }
+        } catch (err) {
+            resultDiv.innerText = "Network/JS Error: " + err.message;
+        }
+     }
   </script>
+
 </body>
 </html>

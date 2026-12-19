@@ -31,7 +31,7 @@ pipeline {
 
         stage("Update Image to Minikube") {
             steps {
-                sh "kubectl set image deployment/house_price python=patelviraj18x/house_price:${BUILD_NUMBER}"
+                sh "kubectl set image deployment/house-price python=patelviraj18x/house_price:${BUILD_NUMBER}"
             }
         }
     }
